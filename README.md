@@ -1,73 +1,108 @@
-# KOVA — Full-Stack E-Commerce Platform
+# KOVA – Full-Stack E-Commerce Platform
 
-A modern, responsive, commercial-grade e-commerce application built with **React + TypeScript + Tailwind CSS**, **Node.js + Express**, and **MongoDB + Mongoose**. Designed as a complete full-stack educational project with real database persistence, JWT authentication, role-based access control, server-verified order pricing, simulated checkout, an admin dashboard, and automated unit + API integration tests.
+A modern, responsive, full-stack e-commerce application built using **React, TypeScript, Tailwind CSS, Node.js, Express, and MongoDB**.
 
-> **Educational Disclaimer:** Checkout uses **simulated payment options only** (mock card, mock instant pay/UPI, cash on delivery). No real payment credentials or banking accounts are ever collected or processed.
+KOVA provides a complete online shopping experience with product discovery, secure authentication, shopping cart management, order processing, simulated checkout, inventory management, and an administrative dashboard.
+
+> **Educational Disclaimer:** Payment options are simulated only (mock card, mock UPI, and cash on delivery). No real payment credentials or banking transactions are collected or processed.
 
 ---
 
 ## Features
 
-### Storefront & Shopping Experience
-- Editorial homepage with hero showcase, category cards, value propositions, and featured catalog
-- Full product catalog with live debounced search (name, description, SKU), category filtering, sorting (popular, price low→high, price high→low, rating, newest), and in-stock filter
-- Individual product detail pages with SKU, star rating, discount badges, stock status indicators, quantity bounds, technical specifications, and related products
-- Slide-over cart drawer and dedicated full cart page persisted in `localStorage` with live free-shipping progress bar, item subtotals, tax, and order total calculations
-- Fully responsive layout across mobile, tablet, and desktop breakpoints
+### 1. Storefront & Shopping Experience
+- Modern homepage with hero section, product showcases, and category cards.
+- Product catalog with real-time debounced search.
+- Search by product name, description, and SKU.
+- Category filtering and multiple sorting options.
+- Product detail pages with ratings, discounts, stock status, and specifications.
+- Shopping cart with persistent local storage.
+- Live free-shipping progress indicator.
+- Automatic subtotal, tax, shipping, and total calculations.
+- Responsive interface for mobile, tablet, and desktop.
 
-### Authentication & User Accounts
-- Registration with duplicate email prevention and password hashing via `bcryptjs`
-- Login/logout backed by signed JWT bearer tokens
-- Protected frontend routes (`ProtectedRoute`) and backend middleware (`protect`)
-- Forced `customer` role on public registration (prevents privilege escalation)
-- Editable user profile and default shipping address
+### 2. Authentication & User Accounts
+- User registration and login.
+- Password hashing using bcryptjs.
+- JWT-based authentication.
+- Protected frontend and backend routes.
+- Role-based access control.
+- Customer profile management.
+- Editable default shipping address.
+- Prevention of duplicate email registrations and public role escalation.
 
-### Checkout & Order Management
-- Shipping details form with client-side and server-side validation (`zod`)
-- Simulated payment method selection (`card_mock`, `upi_mock`, `cod`)
-- **Trusted server-side pricing:** `POST /api/orders` ignores any client-submitted prices/totals and recomputes subtotals, discounts, shipping fee, tax, and final total directly from MongoDB product records
-- Atomic conditional stock decrements with rollback on failure
-- Unique readable order IDs (`KOVA-YYYYMMDD-XXXXXX`), confirmation screen, and order history page
+### 3. Checkout & Order Management
+- Shipping information form with Zod validation.
+- Simulated card, UPI, and cash-on-delivery payment options.
+- Server-side order price calculation using MongoDB product records.
+- Protection against client-submitted price manipulation.
+- Atomic inventory updates with rollback on failure.
+- Unique order IDs.
+- Order confirmation and order history.
+- Automatic stock restoration when eligible orders are cancelled.
 
-### Admin Dashboard
-- Role-based access control (`requireAdmin` middleware + guarded `/admin` route)
-- Live metrics: Total Sales (excluding cancelled orders), Total Orders, Total Products, Total Registered Users, and low-stock count
-- Product management: Add, edit, delete, search, and quick inline stock adjustments
-- Order management: Filter orders by status and update order lifecycle status (cancelling an active order automatically restores product stock)
+### 4. Admin Dashboard
+- Secure administrator access.
+- Dashboard with sales, orders, products, users, and low-stock metrics.
+- Add, edit, delete, and search products.
+- Quick inventory adjustments.
+- View and filter customer orders.
+- Update order statuses.
+- Inventory restoration when active orders are cancelled.
 
 ---
 
 ## Technology Stack
 
 | Layer | Technologies |
-| --- | --- |
-| **Frontend** | React 18, TypeScript, Vite, Tailwind CSS v4, React Router v6, Axios, Lucide Icons |
-| **Backend** | Node.js, Express 4, Zod validation, Helmet, CORS, Express Rate Limit, bcryptjs, JWT |
-| **Database** | MongoDB, Mongoose 8 |
-| **Testing & Tooling** | Vitest, React Testing Library, Supertest, mongodb-memory-server, ESLint |
+|---|---|
+| Frontend | React 18, TypeScript, Vite |
+| Styling | Tailwind CSS v4 |
+| Routing | React Router v6 |
+| API Communication | Axios |
+| Backend | Node.js, Express 4 |
+| Database | MongoDB, Mongoose 8 |
+| Authentication | JWT, bcryptjs |
+| Validation | Zod |
+| Security | Helmet, CORS, Express Rate Limit |
+| Testing | Vitest, React Testing Library, Supertest |
+| Development Tools | ESLint, npm |
 
 ---
 
 ## Architecture Overview
 
 ```text
-React + TypeScript SPA (client/)
-        │  Axios (JWT Bearer header via interceptor)
-        ▼
-Express REST API (server/)
-   ├── helmet / cors / rate-limit / JSON parser
-   ├── validate (Zod schemas)
-   ├── protect (JWT verify) & requireAdmin (RBAC)
-   ├── controllers -> services (trusted order pricing)
-   └── centralized errorHandler (consistent JSON format)
-        │
-        ▼
-MongoDB via Mongoose (User, Product, Order)
+React + TypeScript Frontend
+          |
+          | Axios + JWT Authentication
+          v
+      Express REST API
+          |
+          | Middleware
+          | - Authentication
+          | - Role-based Access Control
+          | - Zod Validation
+          | - Security and Rate Limiting
+          |
+          v
+ Controllers and Services
+          |
+          | Trusted Order Pricing
+          | Inventory Management
+          v
+ MongoDB + Mongoose
+          |
+          | User
+          | Product
+          | Order
 ```
 
-For deeper architectural details, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
-For full endpoint contracts, see [docs/API.md](docs/API.md).
-A ready-to-import Postman collection is available at [docs/kova-ecommerce.postman_collection.json](docs/kova-ecommerce.postman_collection.json).
+For detailed architecture, refer to [Architecture Documentation](docs/ARCHITECTURE.md).
+
+For API specifications, refer to [API Documentation](docs/API.md).
+
+Postman collection: [KOVA API Collection](docs/kova-ecommerce.postman_collection.json).
 
 ---
 
@@ -76,35 +111,38 @@ A ready-to-import Postman collection is available at [docs/kova-ecommerce.postma
 ```text
 student-ecommerce/
 ├── client/
-│   ├── public/images/          # Cohesive studio photography (hero + 12 products)
+│   ├── public/images/
 │   ├── src/
-│   │   ├── components/         # Navbar, Footer, ProductCard, CartDrawer, ProtectedRoute, Feedback
-│   │   ├── context/            # AuthContext, CartContext, ToastContext
-│   │   ├── hooks/              # useDebounce
-│   │   ├── pages/              # Storefront, Auth, Account, Checkout, Orders, AdminDashboard
-│   │   ├── services/           # Axios client & API service modules
-│   │   ├── tests/              # Vitest + React Testing Library suites
-│   │   ├── types/              # TypeScript domain & API interfaces
-│   │   └── utils/              # Cart math, currency/date formatting, error extraction
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   ├── tests/
+│   │   ├── types/
+│   │   └── utils/
 │   └── package.json
+│
 ├── server/
 │   ├── src/
-│   │   ├── config/             # Environment loader & Mongoose connection
-│   │   ├── controllers/        # Auth, Product, Order, Admin controllers
-│   │   ├── middleware/         # JWT auth, RBAC, Zod validator, error handler
-│   │   ├── models/             # User, Product, Order Mongoose schemas
-│   │   ├── routes/             # Express routers
-│   │   ├── scripts/            # seed.js, seedRunner.js, devMemory.js
-│   │   ├── services/           # Order pricing & atomic inventory reservation
-│   │   ├── tests/              # Supertest + mongodb-memory-server API tests
-│   │   ├── utils/              # AppError, apiResponse, jwt, validators, seedData
-│   │   ├── app.js              # Express app factory
-│   │   └── server.js           # Production/dev server entrypoint
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middleware/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── scripts/
+│   │   ├── services/
+│   │   ├── tests/
+│   │   ├── utils/
+│   │   ├── app.js
+│   │   └── server.js
 │   └── package.json
+│
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── API.md
 │   └── kova-ecommerce.postman_collection.json
+│
 ├── .env.example
 ├── .gitignore
 └── package.json
@@ -115,22 +153,40 @@ student-ecommerce/
 ## Getting Started
 
 ### Prerequisites
-- Node.js 18+ (tested on Node.js 24)
-- npm 9+
-- MongoDB (local daemon or MongoDB Atlas URI) — *or* use the optional `dev:server:memory` script powered by `mongodb-memory-server` for quick local exploration without installing MongoDB.
 
-### 1. Install Dependencies
+- Node.js 18 or later.
+- npm 9 or later.
+- MongoDB local installation or MongoDB Atlas connection.
+- Git.
+
+An optional in-memory development mode is also available using `mongodb-memory-server`.
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/gokulakrishnan-75/KOVA-Full-Stack-E-Commerce-Platform.git
+cd KOVA-Full-Stack-E-Commerce-Platform
+```
+
+### 2. Install Dependencies
+
 ```bash
 npm run install:all
 ```
 
-### 2. Configure Environment Variables
-Copy the example env files:
+### 3. Configure Environment Variables
+
+Create environment files from the provided examples.
+
 ```bash
 cp server/.env.example server/.env
 cp client/.env.example client/.env
 ```
-Update `server/.env` with your MongoDB URI and a strong random `JWT_SECRET`:
+
+Configure `server/.env` with your database connection and a strong JWT secret.
+
+Example:
+
 ```env
 PORT=5000
 NODE_ENV=development
@@ -142,36 +198,57 @@ ADMIN_EMAIL=admin@kovastore.example
 ADMIN_PASSWORD=ChangeMeAdmin123!
 ```
 
-### 3. Seed Sample Data (MongoDB)
+Use your own secure credentials for local development. Never commit real secrets to GitHub.
+
+### 4. Seed Sample Data
+
 ```bash
 npm run seed
 ```
-This idempotently creates 12 products, 2 sample orders, and demo accounts:
-- **Admin:** `admin@kovastore.example` / `ChangeMeAdmin123!` (configurable via `.env`)
-- **Customer:** `alex@kovastore.example` / `CustomerPassword123!`
 
-### 4. Run Development Servers
+The seed script creates sample products, orders, and demonstration accounts.
 
-**One command (starts both backend & frontend together):**
+**Demo accounts:**
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@kovastore.example | ChangeMeAdmin123! |
+| Customer | alex@kovastore.example | CustomerPassword123! |
+
+Change the default administrator credentials before using the application beyond local demonstration.
+
+### 5. Run the Application
+
+Start both frontend and backend:
+
 ```bash
 npm run dev
 ```
-*(Or, if MongoDB is not installed locally, start an ephemeral pre-seeded MongoDB + backend + frontend in one command:)*
+
+Alternatively, use the in-memory development environment:
+
 ```bash
 npm run dev:memory
 ```
 
-You can also start them separately in two terminals:
+You can also run each service separately.
 
-**Backend (with persistent MongoDB):**
+**Backend:**
+
 ```bash
 npm run dev:server
 ```
-*(Or in-memory MongoDB: `npm run dev:server:memory`)*
 
-**Frontend (Vite dev server at `http://localhost:5173`):**
+**Frontend:**
+
 ```bash
 npm run dev:client
+```
+
+Frontend development URL:
+
+```text
+http://localhost:5173
 ```
 
 ---
@@ -179,80 +256,137 @@ npm run dev:client
 ## API Overview
 
 | Method | Endpoint | Access | Description |
-| --- | --- | --- | --- |
-| `GET` | `/api/health` | Public | API health check |
-| `POST` | `/api/auth/register` | Public | Register new customer account |
-| `POST` | `/api/auth/login` | Public | Sign in and receive JWT |
-| `GET` | `/api/auth/profile` | Auth | Get current user profile |
-| `PUT` | `/api/auth/profile` | Auth | Update profile & shipping address |
-| `GET` | `/api/products` | Public | Search, filter, sort, paginate products |
-| `GET` | `/api/products/:id` | Public | Get product details + related products |
-| `POST` | `/api/products` | Admin | Create product |
-| `PUT` | `/api/products/:id` | Admin | Update product / stock |
-| `DELETE` | `/api/products/:id` | Admin | Delete product |
-| `POST` | `/api/orders` | Auth | Create order (server-computed totals) |
-| `GET` | `/api/orders` | Auth | List authenticated user's orders |
-| `GET` | `/api/orders/:id` | Auth (owner/admin) | View single order details |
-| `GET` | `/api/admin/dashboard` | Admin | KPI totals & recent orders |
-| `GET` | `/api/admin/orders` | Admin | List all orders (filterable by status) |
-| `PUT` | `/api/admin/orders/:id/status` | Admin | Update order status |
+|---|---|---|---|
+| GET | `/api/health` | Public | API health check |
+| POST | `/api/auth/register` | Public | Register customer |
+| POST | `/api/auth/login` | Public | Authenticate user |
+| GET | `/api/auth/profile` | Auth | Get user profile |
+| PUT | `/api/auth/profile` | Auth | Update user profile |
+| GET | `/api/products` | Public | Search and filter products |
+| GET | `/api/products/:id` | Public | Get product details |
+| POST | `/api/products` | Admin | Create product |
+| PUT | `/api/products/:id` | Admin | Update product |
+| DELETE | `/api/products/:id` | Admin | Delete product |
+| POST | `/api/orders` | Auth | Create an order |
+| GET | `/api/orders` | Auth | Get customer orders |
+| GET | `/api/orders/:id` | Auth | Get order details |
+| GET | `/api/admin/dashboard` | Admin | Dashboard metrics |
+| GET | `/api/admin/orders` | Admin | Manage orders |
+| PUT | `/api/admin/orders/:id/status` | Admin | Update order status |
 
-All responses follow a consistent envelope:
+### API Response Format
+
+Successful response:
+
 ```json
-{ "success": true, "data": { ... }, "message": "..." }
+{
+  "success": true,
+  "data": {},
+  "message": "Operation successful"
+}
 ```
-Errors return:
+
+Error response:
+
 ```json
-{ "success": false, "message": "...", "errors": [{ "field": "...", "message": "..." }] }
+{
+  "success": false,
+  "message": "Request failed",
+  "errors": [
+    {
+      "field": "email",
+      "message": "Invalid email address"
+    }
+  ]
+}
 ```
 
 ---
 
-## Testing, Linting & Production Build
+## Testing & Quality Assurance
+
+Run the following commands to test and validate the application.
+
+**Linting:**
 
 ```bash
-# Run ESLint across server & client
 npm run lint
+```
 
-# Run backend unit & HTTP security/RBAC tests (Vitest + Supertest, zero DB download needed)
+**Backend unit and HTTP tests:**
+
+```bash
 npm run test:server
+```
 
-# Run full backend MongoDB integration tests (uses TEST_MONGODB_URI or downloads mongodb-memory-server binary)
+**Backend integration tests:**
+
+```bash
 npm --prefix server run test:integration
+```
 
-# Run frontend unit & component tests (Vitest + React Testing Library)
+**Frontend tests:**
+
+```bash
 npm run test:client
+```
 
-# Run default test suites (server unit/HTTP + client)
+**Run default test suites:**
+
+```bash
 npm test
+```
 
-# Build optimized frontend bundle
+**Production frontend build:**
+
+```bash
 npm run build
 ```
 
 ---
 
 ## Security Practices
-- Passwords hashed with `bcryptjs` and excluded from queries by default (`select: false`)
-- Signed JWT verification on every protected route; role escalation blocked on registration
-- Admin RBAC enforced server-side on product mutations and `/api/admin/*` endpoints
-- Ownership check prevents customers from reading other users' orders
-- Order totals and stock availability recomputed strictly from MongoDB inside the backend
-- Request payloads validated with Zod schemas; body size limited to `200kb`
-- Rate limiting on `/api/auth/register` and `/api/auth/login`
-- Security headers via `helmet` and origin-restricted `cors`
-- Production error handler suppresses internal stack traces and raw DB errors
-- `.env` files ignored in `.gitignore`
+
+- Password hashing using bcryptjs.
+- Signed JWT authentication.
+- Server-side role-based access control.
+- Protected administrative endpoints.
+- User ownership verification for orders.
+- Server-side order price calculations.
+- Atomic conditional inventory updates.
+- Request validation using Zod.
+- API security headers using Helmet.
+- Restricted cross-origin requests.
+- Authentication rate limiting.
+- Centralized error handling.
+- Environment variables excluded through `.gitignore`.
 
 ---
 
 ## Known Limitations
-- Payments are simulated (`card_mock`, `upi_mock`, `cod`) with no third-party payment gateway integration
-- Product images in the seed catalog are stored statically under `client/public/images/` (no cloud object upload pipeline)
-- `dev:server:memory` data resets when the server stops; configure a real `MONGODB_URI` for durable persistence
-- Email notifications (order confirmation emails, password resets) are not configured in this educational build
-- Inventory reservation uses atomic conditional updates with rollback rather than multi-document MongoDB transactions so it remains compatible with standalone MongoDB deployments
 
-#   K O V A - F u l l - S t a c k - E - C o m m e r c e - P l a t f o r m  
- #   K O V A - F u l l - S t a c k - E - C o m m e r c e - P l a t f o r m  
- 
+- Payment processing is simulated; no real payment gateway is integrated.
+- Product images are served from local static assets.
+- In-memory database contents reset when the server stops.
+- Email notifications and password recovery are not configured.
+- Inventory rollback is implemented without requiring multi-document MongoDB transactions.
+
+---
+
+## Project Information
+
+**Project:** KOVA – Full-Stack E-Commerce Platform
+
+**Category:** Full-Stack Web Development
+
+**Frontend:** React + TypeScript
+
+**Backend:** Node.js + Express
+
+**Database:** MongoDB
+
+**Repository:** [GitHub – KOVA E-Commerce Platform](https://github.com/gokulakrishnan-75/KOVA-Full-Stack-E-Commerce-Platform)
+
+---
+
+*Built as a full-stack educational project to demonstrate modern web development, backend engineering, database management, authentication, API security, and software testing.*
